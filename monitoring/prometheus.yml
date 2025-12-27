@@ -1,0 +1,52 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'customer-service'
+    static_configs:
+      - targets: ['customer-service:8081']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'account-service'
+    static_configs:
+      - targets: ['account-service:8082']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'transaction-service'
+    static_configs:
+      - targets: ['transaction-service:8083']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'loan-service'
+    static_configs:
+      - targets: ['loan-service:8084']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'fraud-detection-service'
+    static_configs:
+      - targets: ['fraud-detection-service:8085']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'credit-scoring-service'
+    static_configs:
+      - targets: ['credit-scoring-service:8086']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'notification-service'
+    static_configs:
+      - targets: ['notification-service:8087']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8080']
+    metrics_path: '/actuator/prometheus' 

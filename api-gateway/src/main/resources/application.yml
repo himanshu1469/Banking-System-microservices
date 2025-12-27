@@ -1,0 +1,38 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: api-gateway
+
+  profiles:
+    active: local 
+
+  cloud:
+    config:
+      enabled: false   # disable config server locally
+
+    gateway:
+      discovery:
+        locator:
+          enabled: false   # disable Eureka-based routing locally
+
+eureka:
+  client:
+    enabled: false   # no Eureka locally
+
+jwt:
+  secret: your-super-secret-jwt-key-that-is-very-long-and-secure
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true

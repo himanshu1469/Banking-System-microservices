@@ -1,0 +1,54 @@
+/.metadata/
+# Java
+target/
+*.iml
+*.class
+*.log
+
+# Maven
+.mvn/
+!**/src/main/**/mvnw
+!**/src/main/**/mvnw.cmd
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.env
+.env
+
+# Ignore Maven/Gradle build output
+**/target/
+*.jar
+*.war
+*.ear
+
+# IDE files
+*.iml
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment files
+.env
+
+# Node/npm (if any frontend)
+node_modules/
+
+# Docker
+*.env
+
+# Ignore all build artifacts in monolith and microservices
+bank-management-system/target/
+microservices/*/target/
+microservices/*/*.jar
+microservices/*/*.war
+microservices/*/*.ear
+*.jar.original
