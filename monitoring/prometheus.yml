@@ -26,26 +26,6 @@ scrape_configs:
       - targets: ['transaction-service:8083']
     metrics_path: '/actuator/prometheus'
 
-  - job_name: 'loan-service'
-    static_configs:
-      - targets: ['loan-service:8084']
-    metrics_path: '/actuator/prometheus'
-
-  - job_name: 'fraud-detection-service'
-    static_configs:
-      - targets: ['fraud-detection-service:8085']
-    metrics_path: '/actuator/prometheus'
-
-  - job_name: 'credit-scoring-service'
-    static_configs:
-      - targets: ['credit-scoring-service:8086']
-    metrics_path: '/actuator/prometheus'
-
-  - job_name: 'notification-service'
-    static_configs:
-      - targets: ['notification-service:8087']
-    metrics_path: '/actuator/prometheus'
-
   - job_name: 'api-gateway'
     static_configs:
       - targets: ['api-gateway:8080']

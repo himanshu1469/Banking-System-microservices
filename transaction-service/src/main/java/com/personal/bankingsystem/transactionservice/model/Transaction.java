@@ -20,6 +20,9 @@ public class Transaction {
     @Column(unique = true, nullable = false)
     private String transactionId;
 
+    @Column(unique = true)
+    private String idempotencyKey;
+
     private String fromAccountNumber;
     private String toAccountNumber;
     private Long customerId;

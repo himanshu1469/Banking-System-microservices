@@ -5,6 +5,7 @@ import com.personal.bankingsystem.transactionservice.dto.TransactionResponseDTO;
 import com.personal.bankingsystem.transactionservice.model.Transaction;
 import com.personal.bankingsystem.transactionservice.model.TransactionType;
 import com.personal.bankingsystem.transactionservice.service.TransactionService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,8 +50,9 @@ public class TransactionController {
     }
 
     @PostMapping
-    public ResponseEntity<TransactionResponseDTO> createTransaction(@RequestBody TransactionRequestDTO requestDTO) {
+    public ResponseEntity<TransactionResponseDTO> createTransaction(@Valid @RequestBody TransactionRequestDTO requestDTO) {
         Transaction transaction = Transaction.builder()
+                .idempotencyKey(requestDTO.getIdempotencyKey())
                 .fromAccountNumber(requestDTO.getFromAccountNumber())
                 .toAccountNumber(requestDTO.getToAccountNumber())
                 .customerId(requestDTO.getCustomerId())
@@ -79,6 +81,7 @@ public class TransactionController {
         TransactionResponseDTO dto = new TransactionResponseDTO();
         dto.setId(transaction.getId());
         dto.setTransactionId(transaction.getTransactionId());
+        dto.setIdempotencyKey(transaction.getIdempotencyKey());
         dto.setFromAccountNumber(transaction.getFromAccountNumber());
         dto.setToAccountNumber(transaction.getToAccountNumber());
         dto.setCustomerId(transaction.getCustomerId());

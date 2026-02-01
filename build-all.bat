@@ -37,30 +37,6 @@ cd transaction-service
 call mvn clean package -DskipTests
 cd ..
 
-REM Build Loan Service
-echo Building Loan Service...
-cd loan-service
-call mvn clean package -DskipTests
-cd ..
-
-REM Build Fraud Detection Service
-echo Building Fraud Detection Service...
-cd fraud-detection-service
-call mvn clean package -DskipTests
-cd ..
-
-REM Build Credit Scoring Service
-echo Building Credit Scoring Service...
-cd credit-scoring-service
-call mvn clean package -DskipTests
-cd ..
-
-REM Build Notification Service
-echo Building Notification Service...
-cd notification-service
-call mvn clean package -DskipTests
-cd ..
-
 echo All services built successfully!
 echo You can now run: docker-compose up --build
 pause 

@@ -1,3 +1,6 @@
+server:
+  port: 8082
+
 spring:
   application:
     name: account-service
@@ -7,13 +10,16 @@ spring:
 
   cloud:
     config:
-      enabled: false   # IMPORTANT for local
+      enabled: false   # Local: no config server
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/account_db
+    url: jdbc:postgresql://localhost:5433/account_db
     username: postgres
     password: password
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
 
   jpa:
     hibernate:

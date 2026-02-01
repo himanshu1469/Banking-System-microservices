@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public class TransactionResponseDTO {
     private Long id;
     private String transactionId;
+    private String idempotencyKey;
     private String fromAccountNumber;
     private String toAccountNumber;
     private Long customerId;
