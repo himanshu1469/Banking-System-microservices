@@ -28,6 +28,10 @@ Thumbs.db
 *.iml
 .idea/
 .vscode/
+.classpath
+.project
+.settings/
+.factorypath
 
 # OS files
 .DS_Store
@@ -45,10 +49,5 @@ node_modules/
 # Docker
 *.env
 
-# Ignore all build artifacts in monolith and microservices
-bank-management-system/target/
-microservices/*/target/
-microservices/*/*.jar
-microservices/*/*.war
-microservices/*/*.ear
+# Build artifacts
 *.jar.original

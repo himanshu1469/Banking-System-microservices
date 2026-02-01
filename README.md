@@ -1,17 +1,13 @@
 # Digital Banking Microservices System
 
-A modern, scalable, and secure banking system built with Java, Spring Boot, and microservices architecture. This system demonstrates real-world banking functionalities while incorporating innovative features such as fraud detection and dynamic credit scoring.
+A modern, scalable, and secure banking system built with Java, Spring Boot, and microservices architecture. Conversational banking backend with LLM intent extraction, idempotent transaction workflows, and Kafka-based async processing.
 
 ## 🏗️ Architecture Overview
 
 ### Core Services
 - **Customer Service** (Port: 8081) - Manages customer registration and profile details
-- **Account Service** (Port: 8082) - Handles account creation and balance operations
-- **Transaction Service** (Port: 8083) - Manages all transaction-related activities
-- **Loan Service** (Port: 8084) - Handles loan applications and management
-- **Fraud Detection Service** (Port: 8085) - Real-time fraud detection using ML
-- **Credit Scoring Service** (Port: 8086) - Dynamic credit scoring for customers
-- **Notification Service** (Port: 8087) - Sends notifications (email, SMS, push)
+- **Account Service** (Port: 8082) - Handles account creation and idempotent debit/credit operations
+- **Transaction Service** (Port: 8083) - Manages transactions, intent API, and Kafka event processing
 
 ### Infrastructure Services
 - **Service Registry (Eureka)** (Port: 8761) - Service discovery
@@ -19,74 +15,124 @@ A modern, scalable, and secure banking system built with Java, Spring Boot, and 
 - **API Gateway** (Port: 8080) - Centralized routing and security
 
 ### Supporting Infrastructure
-- **PostgreSQL** (Port: 5432) - Relational database for core services
-- **MongoDB** (Port: 27017) - NoSQL database for logs and analytics
+- **PostgreSQL** (Port: 5433 host / 5432 container) - Relational database for core services
 - **Kafka** (Port: 9092) - Event-driven messaging
 - **Zookeeper** (Port: 2181) - Kafka coordination
 - **Prometheus** (Port: 9090) - Monitoring and metrics
 - **Grafana** (Port: 3000) - Visualization dashboard
-- **Elasticsearch** (Port: 9200) - Log storage and search
-- **Logstash** (Port: 5044) - Log processing
-- **Kibana** (Port: 5601) - Log visualization
 
-## 🚀 Quick Start
+## 🚀 How to Run This Application
+
+The code is ready to run. Use either **Option A (full Docker)** or **Option B (local services)**.
 
 ### Prerequisites
-- Docker and Docker Compose
-- Java 21
-- Maven 3.8+
+- **Docker and Docker Compose** (for infrastructure and/or full stack)
+- **Java 21** and **Maven 3.8+** (for Option B: running services on your machine)
 
-### Running the System
+---
 
-1. **Clone and Navigate**
+### Option A: Run Everything in Docker (easiest)
+
+All services and infrastructure run in containers. No Java/Maven on host except for building.
+
+1. **Open a terminal in the project root**
    ```bash
-   cd microservices
+   cd Banking-System-microservices
    ```
 
-2. **Build All Services**
-   ```bash
-   # Build all services
-   ./build-all.sh
-   ```
+2. **Build the Java services** (one-time; creates JARs for Docker)
+   - **Windows (PowerShell):**
+     ```powershell
+     .\build-all.bat
+     ```
+   - **Linux / macOS:**
+     ```bash
+     chmod +x build-all.sh
+     ./build-all.sh
+     ```
 
-3. **Start the System**
+3. **Start the stack**
    ```bash
    docker-compose up --build
    ```
+   Wait until all containers are up (Postgres, Zookeeper, Kafka, then services). First run may take a few minutes.
 
-4. **Access Services**
-   - API Gateway: http://localhost:8080
-   - Service Registry: http://localhost:8761
-   - Customer Service: http://localhost:8081
-   - Account Service: http://localhost:8082
-   - Transaction Service: http://localhost:8083
-   - Loan Service: http://localhost:8084
-   - Fraud Detection: http://localhost:8085
-   - Credit Scoring: http://localhost:8086
-   - Notification Service: http://localhost:8087
+4. **Verify**
+   - **Customer Service:** http://localhost:8081/actuator/health  
+   - **Account Service:** http://localhost:8082/actuator/health  
+   - **Transaction Service:** http://localhost:8083/actuator/health  
+   - **Swagger (Intent API):** http://localhost:8083/swagger-ui.html  
 
-### Monitoring & Logging
-- **Prometheus**: http://localhost:9090
-- **Grafana**: http://localhost:3000 (admin/admin)
-- **Kibana**: http://localhost:5601
+5. **Optional: run in background**
+   ```bash
+   docker-compose up -d --build
+   ```
+
+---
+
+### Option B: Run Only Infrastructure in Docker, Services Locally
+
+Use Docker for Postgres and Kafka; run the three Spring Boot apps from your IDE or terminal. Good for development.
+
+1. **Start only Postgres, Zookeeper, and Kafka**
+   ```bash
+   cd Banking-System-microservices
+   docker-compose up -d postgres zookeeper kafka
+   ```
+   Postgres is on **host port 5433** (container 5432). Kafka on **localhost:9092**.
+
+2. **Run the three services** (each in its own terminal, from project root)
+   - **Customer Service**
+     ```bash
+     cd customer-service
+     mvn spring-boot:run
+     ```
+   - **Account Service**
+     ```bash
+     cd account-service
+     mvn spring-boot:run
+     ```
+   - **Transaction Service**
+     ```bash
+     cd transaction-service
+     mvn spring-boot:run
+     ```
+
+3. **Verify**
+   - Customer: http://localhost:8081/actuator/health  
+   - Account: http://localhost:8082/actuator/health  
+   - Transaction: http://localhost:8083/actuator/health  
+   - Intent API docs: http://localhost:8083/swagger-ui.html  
+
+**Note:** Local `application.yml` already points to `localhost:5433` and `localhost:9092`, so no extra config is needed for Option B.
+
+---
+
+### Access Points (both options)
+
+| What              | URL |
+|-------------------|-----|
+| Customer Service  | http://localhost:8081 |
+| Account Service   | http://localhost:8082 |
+| Transaction Service | http://localhost:8083 |
+| Intent API (Swagger) | http://localhost:8083/swagger-ui.html |
+| API Gateway (Option A only) | http://localhost:8080 |
+| Service Registry (Option A only) | http://localhost:8761 |
+| Prometheus       | http://localhost:9090 |
+| Grafana          | http://localhost:3000 (admin/admin) |
 
 ## 📋 API Documentation
 
 Each service provides Swagger UI documentation:
 - Customer Service: http://localhost:8081/swagger-ui.html
 - Account Service: http://localhost:8082/swagger-ui.html
-- Transaction Service: http://localhost:8083/swagger-ui.html
-- Loan Service: http://localhost:8084/swagger-ui.html
-- Fraud Detection: http://localhost:8085/swagger-ui.html
-- Credit Scoring: http://localhost:8086/swagger-ui.html
-- Notification Service: http://localhost:8087/swagger-ui.html
+- Transaction Service: http://localhost:8083/swagger-ui.html (includes Intent API)
 
 ## 🔧 Configuration
 
 ### Environment Variables
 - Database credentials are set in docker-compose.yml
 - Kafka configuration is handled automatically
-- Email settings for notifications can be configured in notification-service
 
 ### Service Discovery
 All services register with Eureka automatically. The API Gateway routes requests based on service names.
@@ -104,26 +150,10 @@ All services register with Eureka automatically. The API Gateway routes requests
 - Account status tracking
 
 ### Transaction Processing
-- Real-time transaction processing
-- Multiple transaction types
-- Transaction history and reporting
-- Event-driven architecture with Kafka
-
-### Fraud Detection
-- Real-time transaction monitoring
-- Machine learning-based fraud detection
-- Suspicious activity alerts
-
-### Credit Scoring
-- Dynamic credit score calculation
-- Transaction pattern analysis
-- Creditworthiness assessment
-
-### Notifications
-- Email notifications
-- Transaction alerts
-- Fraud alerts
-- System notifications
+- Real-time transaction processing with Kafka
+- Idempotent transaction creation and balance operations
+- Intent API for LLM/conversational banking (BALANCE_INQUIRY, TRANSFER, DEPOSIT, WITHDRAWAL)
+- Event-driven processing with retry handling
 
 ## 🔒 Security
 
@@ -140,9 +170,8 @@ All services register with Eureka automatically. The API Gateway routes requests
 - Performance monitoring
 
 ### Logging
-- Centralized logging with ELK Stack
-- Structured logging
-- Log correlation across services
+- Structured logging with correlation IDs (X-Correlation-ID)
+- Log correlation across services and async flows
 
 ### Health Checks
 - Actuator health endpoints
@@ -194,15 +223,55 @@ Ready for deployment on AWS, Azure, or Google Cloud.
 6. Add Dockerfile
 7. Update docker-compose.yml
 
-### Local Development
-```bash
-# Run individual service
-cd customer-service
-mvn spring-boot:run
+### Local Development (no Docker for services)
 
-# Run with specific profile
-mvn spring-boot:run -Dspring.profiles.active=local
-```
+1. **Start infrastructure only** (PostgreSQL, Kafka):
+   ```bash
+   docker-compose up -d postgres zookeeper kafka
+   ```
+   - PostgreSQL: `localhost:5433` (host) → use in `application.yml` as `jdbc:postgresql://localhost:5433/<db>`
+   - Kafka: `localhost:9092`
+
+2. **Run services locally** (Eureka and Config Server disabled in default config):
+   ```bash
+   cd account-service && mvn spring-boot:run
+   cd customer-service && mvn spring-boot:run
+   cd transaction-service && mvn spring-boot:run
+   ```
+   - Account Service: http://localhost:8082  
+   - Customer Service: http://localhost:8081  
+   - Transaction Service: http://localhost:8083  
+
+3. **Dependency vulnerability check** (optional):
+   ```bash
+   cd account-service
+   mvn dependency-check:check -DskipDependencyCheck=false
+   ```
+
+---
+
+### Conversational Banking & LLM Integration
+
+- **Intent API** – LLM performs intent extraction only; all business rules, validation, and execution are enforced by backend services.
+- **Structured, schema-validated APIs** for LLM integration: natural language requests are converted into deterministic banking actions.
+- **POST /api/v1/intents/execute** (Transaction Service) – Supported intents: `BALANCE_INQUIRY`, `TRANSFER`, `DEPOSIT`, `WITHDRAWAL`. Request body is validated (e.g. `intent`, `idempotencyKey`, `payload` with account numbers, amount, customerId).
+
+### Secure Transaction Workflows
+
+- **Idempotent APIs** – Transaction create and balance operations accept `idempotencyKey` to prevent duplicate or inconsistent balance updates.
+- **Server-side validation** – All amounts and account references validated; balance updates only via **debit/credit** (no raw balance PUT).
+- **Account Service**: `POST /accounts/{accountNumber}/debit` and `POST /accounts/{accountNumber}/credit` with `idempotencyKey` in body.
+
+### Asynchronous Processing & Reliability
+
+- **Kafka** – Transaction creation publishes to `transaction-events`; consumer processes and applies debit/credit via Account Service with retry handling.
+- **Producer**: idempotence and retries enabled; consumer processes events and updates transaction status (COMPLETED/FAILED).
+- **Idempotent consumer** – Skips transactions already COMPLETED or FAILED.
+
+### Observability
+
+- **Correlation IDs** – `X-Correlation-ID` header propagated (or generated) and logged in MDC for end-to-end tracing across services and async flows.
+- **Structured logging** – Logback pattern includes `[correlationId]`; same header returned in response.
 
 ## 📝 License
 

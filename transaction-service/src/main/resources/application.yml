@@ -1,16 +1,22 @@
+server:
+  port: 8083
+
 spring:
   config:
     import: "optional:configserver:"
   cloud:
     config:
-      enabled: false   # IMPORTANT for local
+      enabled: false
   application:
     name: transaction-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/transaction_db
+    url: jdbc:postgresql://localhost:5433/transaction_db
     username: postgres
     password: password
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
   jpa:
     hibernate:
       ddl-auto: update
@@ -19,10 +25,24 @@ spring:
       hibernate:
         format_sql: true
   kafka:
-    bootstrap-servers: kafka:29092
+    bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      retries: 3
+      properties:
+        retry.backoff.ms: 500
+        enable.idempotence: true
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: java.util.Map
+    listener:
+      concurrency: 2
+      missing-topics-fatal: false
 
 eureka:
   client:
@@ -45,4 +65,9 @@ springdoc:
   api-docs:
     enabled: true
   swagger-ui:
-    enabled: true 
+    enabled: true
+
+# Account service base URL for balance operations (local)
+app:
+  account-service:
+    base-url: http://localhost:8082 

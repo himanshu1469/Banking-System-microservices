@@ -28,6 +28,7 @@ services:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
     depends_on:
       - service-registry
       - config-server
@@ -44,6 +45,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/customer_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
     depends_on:
       - postgres
       - service-registry
@@ -61,6 +63,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/account_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
     depends_on:
       - postgres
       - service-registry
@@ -78,75 +81,12 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/transaction_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - APP_ACCOUNT_SERVICE_BASE_URL=http://account-service:8082
     depends_on:
       - postgres
       - kafka
-      - service-registry
-      - config-server
-    networks:
-      - banking-network
-
-  # Loan Service
-  loan-service:
-    build: ./loan-service
-    ports:
-      - "8084:8084"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/loan_db
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=password
-    depends_on:
-      - postgres
-      - kafka
-      - service-registry
-      - config-server
-    networks:
-      - banking-network
-
-  # Fraud Detection Service
-  fraud-detection-service:
-    build: ./fraud-detection-service
-    ports:
-      - "8085:8085"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/fraud_detection
-    depends_on:
-      - mongodb
-      - kafka
-      - service-registry
-      - config-server
-    networks:
-      - banking-network
-
-  # Credit Scoring Service
-  credit-scoring-service:
-    build: ./credit-scoring-service
-    ports:
-      - "8086:8086"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/credit_scoring
-    depends_on:
-      - mongodb
-      - kafka
-      - service-registry
-      - config-server
-    networks:
-      - banking-network
-
-  # Notification Service
-  notification-service:
-    build: ./notification-service
-    ports:
-      - "8087:8087"
-    environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/notifications
-    depends_on:
-      - mongodb
-      - kafka
+      - account-service
       - service-registry
       - config-server
     networks:
@@ -164,16 +104,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
-    networks:
-      - banking-network
-
-  # MongoDB
-  mongodb:
-    image: mongo:6
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
     networks:
       - banking-network
 
@@ -225,48 +155,9 @@ services:
     networks:
       - banking-network
 
-  # Elasticsearch
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-    ports:
-      - "9200:9200"
-    volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
-    networks:
-      - banking-network
-
-  # Logstash
-  logstash:
-    image: docker.elastic.co/logstash/logstash:8.11.0
-    ports:
-      - "5044:5044"
-    volumes:
-      - ./monitoring/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
-    depends_on:
-      - elasticsearch
-    networks:
-      - banking-network
-
-  # Kibana
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.11.0
-    ports:
-      - "5601:5601"
-    environment:
-      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-    depends_on:
-      - elasticsearch
-    networks:
-      - banking-network
-
 volumes:
   postgres_data:
-  mongodb_data:
   grafana_data:
-  elasticsearch_data:
 
 networks:
   banking-network:

@@ -2,14 +2,15 @@ package com.personal.bankingsystem.accountservice.controller;
 
 import com.personal.bankingsystem.accountservice.dto.AccountRequestDTO;
 import com.personal.bankingsystem.accountservice.dto.AccountResponseDTO;
+import com.personal.bankingsystem.accountservice.dto.DebitCreditRequestDTO;
 import com.personal.bankingsystem.accountservice.model.Account;
 import com.personal.bankingsystem.accountservice.model.AccountType;
 import com.personal.bankingsystem.accountservice.service.AccountService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -32,17 +33,24 @@ public class AccountController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/by-number/{accountNumber}")
+    public ResponseEntity<AccountResponseDTO> getAccountByAccountNumber(@PathVariable String accountNumber) {
+        Optional<Account> account = accountService.getAccountByAccountNumber(accountNumber);
+        return account.map(value -> ResponseEntity.ok(toResponseDTO(value)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/customer/{customerId}")
     public List<AccountResponseDTO> getAccountsByCustomerId(@PathVariable Long customerId) {
         return accountService.getAccountsByCustomerId(customerId).stream().map(this::toResponseDTO).collect(Collectors.toList());
     }
 
     @PostMapping
-    public ResponseEntity<AccountResponseDTO> createAccount(@RequestBody AccountRequestDTO requestDTO) {
+    public ResponseEntity<AccountResponseDTO> createAccount(@Valid @RequestBody AccountRequestDTO requestDTO) {
         Account account = Account.builder()
                 .customerId(requestDTO.getCustomerId())
                 .accountType(AccountType.valueOf(requestDTO.getAccountType()))
-                .balance(requestDTO.getInitialBalance())
+                .balance(requestDTO.getInitialBalance() != null ? requestDTO.getInitialBalance() : java.math.BigDecimal.ZERO)
                 .build();
         Account saved = accountService.createAccount(account);
         return ResponseEntity.ok(toResponseDTO(saved));
@@ -54,9 +62,27 @@ public class AccountController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/{accountNumber}/balance")
-    public ResponseEntity<AccountResponseDTO> updateBalance(@PathVariable String accountNumber, @RequestBody BigDecimal newBalance) {
-        Account updated = accountService.updateBalance(accountNumber, newBalance);
+    @PostMapping("/{accountNumber}/debit")
+    public ResponseEntity<AccountResponseDTO> debit(
+            @PathVariable String accountNumber,
+            @Valid @RequestBody DebitCreditRequestDTO request) {
+        Account updated = accountService.debit(
+                accountNumber,
+                request.getIdempotencyKey(),
+                request.getAmount(),
+                request.getDescription());
+        return ResponseEntity.ok(toResponseDTO(updated));
+    }
+
+    @PostMapping("/{accountNumber}/credit")
+    public ResponseEntity<AccountResponseDTO> credit(
+            @PathVariable String accountNumber,
+            @Valid @RequestBody DebitCreditRequestDTO request) {
+        Account updated = accountService.credit(
+                accountNumber,
+                request.getIdempotencyKey(),
+                request.getAmount(),
+                request.getDescription());
         return ResponseEntity.ok(toResponseDTO(updated));
     }
 

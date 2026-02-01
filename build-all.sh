@@ -38,29 +38,5 @@ cd transaction-service
 mvn clean package -DskipTests
 cd ..
 
-# Build Loan Service
-echo "Building Loan Service..."
-cd loan-service
-mvn clean package -DskipTests
-cd ..
-
-# Build Fraud Detection Service
-echo "Building Fraud Detection Service..."
-cd fraud-detection-service
-mvn clean package -DskipTests
-cd ..
-
-# Build Credit Scoring Service
-echo "Building Credit Scoring Service..."
-cd credit-scoring-service
-mvn clean package -DskipTests
-cd ..
-
-# Build Notification Service
-echo "Building Notification Service..."
-cd notification-service
-mvn clean package -DskipTests
-cd ..
-
 echo "All services built successfully!"
 echo "You can now run: docker-compose up --build" 
